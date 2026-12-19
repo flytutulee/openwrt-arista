@@ -1,11 +1,7 @@
 name: Build OpenWrt Arista (C-360 & C-260) Custom
 
 on:
-  workflow_dispatch:
-  push:
-    branches: [ main ]
-    paths:
-      - '.github/workflows/build-nikki.yml'
+  workflow_dispatch: # 仅支持手动点击按钮启动，修改文件不再自动触发
 
 jobs:
   build:
@@ -29,9 +25,9 @@ jobs:
 
       - name: Inject custom feeds, packages & version info into main/build-main.sh
         run: |
-          # 1. 在执行 feeds update 前注入第三方插件源
+          # 1. 在执行 feeds update 前注入完整第三方插件源
           sed -i '/scripts\/feeds update/i \
-          echo "src-git nikki https://github.com" >> feeds.conf.default\n\
+          echo "src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main" >> feeds.conf.default\n\
           echo "src-git mosdns https://github.com" >> feeds.conf.default\n\
           echo "src-git small8 https://github.com" >> feeds.conf.default' main/build-main.sh
 
@@ -43,7 +39,7 @@ jobs:
             sed -i "s/(\\(luciversion || '\'''\''\\))/(\\1) + ('\'' \\/ Powered by Saya-$WRT_DATE'\'')/g" "$SYS_JS"\n\
           fi' main/build-main.sh
 
-          # 3. 自动定位 ipq807x 配置文件并追加你的完整插件清单
+          # 3. 自动定位 ipq807x 配置文件并追加完整插件清单
           CONFIG_FILE=$(find main/config -maxdepth 1 -type f -name "*ipq807x*" | head -n 1)
           echo "Target config file: $CONFIG_FILE"
           cat << 'EOF' >> "$CONFIG_FILE"
